@@ -132,7 +132,7 @@ details div{padding:4px 2px 0;white-space:pre-line;color:var(--ink)}
 /* ===== Flashcard ===== */
 header.m-fc #tools,header.m-fc #fold,header.m-fc #progmini{display:none}
 header.m-fc .hrow{margin-bottom:0}
-#fc{max-width:640px}
+#fc{max-width:640px;overflow-x:clip}
 .fcbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
 .fcbar select{flex:1 1 150px}
 .fcstat{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:2px 2px 10px}
@@ -156,10 +156,17 @@ header.m-fc .hrow{margin-bottom:0}
 .fcname{font-size:24px;font-weight:800;color:var(--gc,#3f7d4e);text-align:center;line-height:1.2}
 .fcback .box{background:#fafaf6;border:1px solid #efede4;border-radius:10px;padding:8px 10px}
 .fcback .dd{font-size:14px;white-space:pre-line}
-.fcwrap.go-next .fccard{animation:fcnext .28s ease}
-.fcwrap.go-prev .fccard{animation:fcprev .28s ease}
-@keyframes fcnext{from{opacity:0;translate:40px 0}to{opacity:1;translate:0 0}}
-@keyframes fcprev{from{opacity:0;translate:-40px 0}to{opacity:1;translate:0 0}}
+.fcwrap{position:relative}
+.fcmove{will-change:transform}
+.fcmove.snap{transition:transform .25s cubic-bezier(.2,.8,.3,1.2)}
+.fcmove.fly{transition:transform .22s ease-in,opacity .22s ease-in}
+.fcwrap.go-next .fcmove{animation:fcnext .3s cubic-bezier(.2,.8,.3,1)}
+.fcwrap.go-prev .fcmove{animation:fcprev .3s cubic-bezier(.2,.8,.3,1)}
+@keyframes fcnext{from{opacity:0;transform:translateX(-70px) rotate(-4deg)}to{opacity:1;transform:none}}
+@keyframes fcprev{from{opacity:0;transform:translateX(70px) rotate(4deg)}to{opacity:1;transform:none}}
+.fcind{position:absolute;top:46%;z-index:5;pointer-events:none;font-weight:800;font-size:16px;color:#fff;padding:9px 15px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;transform:scale(.8);transition:opacity .08s}
+.fcind.p{left:10px;background:#5c6bc0}
+.fcind.n{right:10px;background:#2e7d32}
 .fcacts{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:8px;margin-top:14px}
 .fcacts button{font-weight:700;padding:11px 10px;border-radius:12px;border:2px solid var(--line);font-size:15px}
 .fcacts .nav{font-size:18px;padding:11px 16px}
@@ -416,9 +423,10 @@ $('#main').addEventListener('click',e=>{
 /* ===== Flashcard ===== */
 const FCPAL=['#2e7d32','#1565c0','#c62828','#ef6c00','#6a1b9a','#00838f','#ad1457','#9e7c00','#5d4037','#3949ab','#00796b','#d84315','#7b1fa2','#546e7a'];
 const fc={sort:'rand',filter:'all',ids:[],i:0,flip:false,order:{}};
-let star=new Set();
-try{star=new Set(JSON.parse(localStorage.getItem('dl_star')||'[]'));const o=JSON.parse(localStorage.getItem('dl_fc')||'{}');if(o.sort)fc.sort=o.sort;if(o.filter)fc.filter=o.filter;fc.last=o.id}catch(e){}
-const fcSave=()=>{try{localStorage.setItem('dl_star',JSON.stringify([...star]));localStorage.setItem('dl_fc',JSON.stringify({sort:fc.sort,filter:fc.filter,id:fc.ids[fc.i]}))}catch(e){}};
+let star=new Set(),fcm={};
+try{star=new Set(JSON.parse(localStorage.getItem('dl_star')||'[]'));fcm=JSON.parse(localStorage.getItem('dl_fcmark')||'{}')||{};const o=JSON.parse(localStorage.getItem('dl_fc')||'{}');if(o.sort)fc.sort=o.sort;if(o.filter)fc.filter=o.filter;fc.last=o.id}catch(e){}
+const fcK=id=>fcm[id]==='y';
+const fcSave=()=>{try{localStorage.setItem('dl_star',JSON.stringify([...star]));localStorage.setItem('dl_fcmark',JSON.stringify(fcm));localStorage.setItem('dl_fc',JSON.stringify({sort:fc.sort,filter:fc.filter,id:fc.ids[fc.i]}))}catch(e){}};
 function fcShuffle(){DATA.forEach(d=>fc.order[d.id]=Math.random())}
 fcShuffle();
 const FAMS=[...new Set(DATA.map(d=>d.famsci||'Chưa rõ họ'))].sort((a,b)=>coll.compare(a,b));
@@ -433,7 +441,7 @@ function fcGroup(d){
     default:return {k:d.pg,c:FCPAL[PARTS.indexOf(d.pg)%FCPAL.length]}
   }}
 function fcBuild(keepId){
-  let a=DATA.filter(d=>fc.filter==='all'||(fc.filter==='notknown'&&!known.has(d.id))||(fc.filter==='known'&&known.has(d.id))||(fc.filter==='star'&&star.has(d.id)));
+  let a=DATA.filter(d=>fc.filter==='all'||(fc.filter==='notknown'&&!fcK(d.id))||(fc.filter==='known'&&fcK(d.id))||(fc.filter==='star'&&star.has(d.id)));
   const byName=(x,y)=>coll.compare(x.name,y.name);
   if(fc.sort==='az')a.sort(byName);
   else if(fc.sort==='za')a.sort((x,y)=>byName(y,x));
@@ -446,20 +454,20 @@ function fcBuild(keepId){
 function fcCardHTML(){
   if(!fc.ids.length)return `<div class="empty">${fc.filter==='star'?'Em chưa gắn sao thẻ nào nè. Bấm ⭐ trên thẻ để gắn nha.':'Không có thẻ nào ở mục này nè 🥲'}</div>`;
   const d=byId[fc.ids[fc.i]],g=fcGroup(d),n=`${fc.i+1} / ${fc.ids.length}`;
-  const badges=`${known.has(d.id)?'<span class="fcbadge k">✓ Đã thuộc</span>':''}${star.has(d.id)?'<span class="fcbadge s">⭐</span>':''}`;
+  const badges=`${fcK(d.id)?'<span class="fcbadge k">✓ Thuộc rồi</span>':fcm[d.id]==='n'?'<span class="fcbadge s" style="background:#fdecea;color:#8e1b1b">✗ Chưa thuộc</span>':''}${star.has(d.id)?'<span class="fcbadge s">⭐</span>':''}`;
   const top=`<div class="fctop"><span class="fcg" title="${esc(g.k)}">${esc(g.k)}</span>${badges}<span class="fcn">${n}</span></div>`;
-  return `<div class="fcwrap" id="fcw"><div class="fccard ${fc.flip?'flip':''}" id="fcc" style="--gc:${g.c}">
+  return `<div class="fcwrap" id="fcw"><span class="fcind p" id="fcip">◀ Thẻ trước</span><span class="fcind n" id="fcin">Thẻ sau ▶</span><div class="fcmove" id="fcm"><div class="fccard ${fc.flip?'flip':''}" id="fcc" style="--gc:${g.c}">
     <div class="fcface fcfront">${top}<div class="fcpw" style="max-width:min(100%,calc(56vh / ${d.ar||1}))">${picHTML(d,'',`<span class="hint">chạm để lật thẻ</span>`)}</div><div class="fcq">Dược liệu này là gì nhỉ? 🤔</div></div>
     <div class="fcface fcback">${top}<div class="fcpw" style="max-width:min(100%,260px,calc(30vh / ${d.ar||1}))">${picHTML(d,'rev')}</div><div class="fcname">${esc(d.name)}</div><div class="box">${infoHTML(d)}</div>
       <div class="dd"><b>Đặc điểm nhận dạng:</b> ${d.dd?esc(d.dd):'<span class="miss">File chưa ghi</span>'}</div></div>
-  </div></div>
+  </div></div></div>
   <div class="fcacts"><button class="nav" data-fc="prev" title="Thẻ trước">◀</button>
-    <button class="ng ${!known.has(d.id)&&learned.has(d.id)?'on':''}" data-fc="no">😵 Chưa thuộc</button>
-    <button class="ok ${known.has(d.id)?'on':''}" data-fc="yes">✅ Thuộc rồi</button>
+    <button class="ng ${fcm[d.id]==='n'?'on':''}" data-fc="no">😵 Chưa thuộc</button>
+    <button class="ok ${fcK(d.id)?'on':''}" data-fc="yes">✅ Thuộc rồi</button>
     <button class="nav" data-fc="next" title="Thẻ sau">▶</button></div>
   <div class="fcrow2"><button class="star ${star.has(d.id)?'on':''}" data-fc="star">${star.has(d.id)?'⭐ Đã gắn sao':'☆ Gắn sao'}</button><button data-fc="flip">🔄 Lật thẻ</button></div>
   <div class="fchelp">Chạm thẻ để lật · Vuốt trái: thẻ trước · Vuốt phải: thẻ sau${window.matchMedia('(hover:hover)').matches?' · Phím ← → để chuyển, Space để lật':''}</div>`}
-function fcStat(){const t=fc.ids.length,k=fc.ids.filter(id=>known.has(id)).length,s=fc.ids.filter(id=>star.has(id)).length;
+function fcStat(){const t=fc.ids.length,k=fc.ids.filter(fcK).length,s=fc.ids.filter(id=>star.has(id)).length;
   return `<div class="fcstat"><span>✅ Đã thuộc <b>${k}</b>/${t} thẻ · ⭐ ${s}</span><span>Tổng ${DATA.length} dược liệu</span></div><div class="fcbarp"><i style="width:${t?k/t*100:0}%"></i></div>`}
 function renderFC(){
   if(!fc.ids.length&&!fc.built){fc.built=true;fcBuild(fc.last)}
@@ -479,8 +487,8 @@ function fcGo(step){if(!fc.ids.length)return;fc.i=(fc.i+step+fc.ids.length)%fc.i
 function fcFlip(){fc.flip=!fc.flip;const c=$('#fcc');if(c)c.classList.toggle('flip',fc.flip)}
 let fcT=null;
 function fcMark(v){const id=fc.ids[fc.i];if(id==null)return;
-  if(v){if(!known.has(id)){known.add(id);learned.add(id)}}else{known.delete(id);learned.add(id)}
-  saveMarks();updProg();fcRefresh();clearTimeout(fcT);fcT=setTimeout(()=>fcGo(1),350)}
+  const w=v?'y':'n';if(fcm[id]===w)delete fcm[id];else fcm[id]=w;
+  fcRefresh();if(fcm[id]==null)return;clearTimeout(fcT);fcT=setTimeout(()=>fcSwipe(1),350)}
 $('#fc').addEventListener('change',e=>{
   if(e.target.id==='fcsort'){fc.sort=e.target.value;fcBuild(fc.ids[fc.i]);fc.i=0;fcRefresh()}
   if(e.target.id==='fcfilter'){fc.filter=e.target.value;fcBuild(fc.ids[fc.i]);fcRefresh()}});
@@ -489,17 +497,28 @@ $('#fc').addEventListener('click',e=>{
   if(e.target.closest('#fcmix')){fcShuffle();fc.sort='rand';$('#fcsort').value='rand';fcBuild(null);fcRefresh('next');return}
   const b=e.target.closest('[data-fc]');
   if(b){const a=b.dataset.fc;
-    if(a==='prev')fcGo(-1);else if(a==='next')fcGo(1);else if(a==='flip')fcFlip();
+    if(a==='prev')fcSwipe(-1);else if(a==='next')fcSwipe(1);else if(a==='flip')fcFlip();
     else if(a==='yes')fcMark(true);else if(a==='no')fcMark(false);
     else if(a==='star'){const id=fc.ids[fc.i];star.has(id)?star.delete(id):star.add(id);fcRefresh()}
     return}
   if(e.target.closest('#fcc'))fcFlip()});
-let fcX=null,fcY=0,fcSw=false;
-$('#fc').addEventListener('touchstart',e=>{if(!e.target.closest('#fcw'))return;fcX=e.touches[0].clientX;fcY=e.touches[0].clientY},{passive:true});
-$('#fc').addEventListener('touchend',e=>{if(fcX==null)return;const dx=e.changedTouches[0].clientX-fcX,dy=e.changedTouches[0].clientY-fcY;fcX=null;
-  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3){fcSw=true;setTimeout(()=>fcSw=false,400);fcGo(dx<0?-1:1)}},{passive:true});
+let fcX=null,fcY=0,fcSw=false,fcDx=0,fcDrag=false,fcBusy=false;
+function fcInd(dx){const p=$('#fcip'),n=$('#fcin');if(!p)return;const a=Math.min(Math.abs(dx)/90,1);
+  p.style.opacity=dx<0?a:0;n.style.opacity=dx>0?a:0;p.style.transform=n.style.transform=`scale(${.8+.25*a})`}
+function fcSwipe(dir){/* dir 1 = next (bay sang phải), -1 = prev (bay sang trái) */
+  const m=$('#fcm');if(!m||fcBusy){fcGo(dir);return}fcBusy=true;
+  m.classList.remove('snap');m.classList.add('fly');m.style.transform=`translateX(${dir*110}%) rotate(${dir*14}deg)`;m.style.opacity='0';
+  setTimeout(()=>{fcBusy=false;fcGo(dir)},210)}
+$('#fc').addEventListener('touchstart',e=>{if(!e.target.closest('#fcw')||fcBusy)return;fcX=e.touches[0].clientX;fcY=e.touches[0].clientY;fcDx=0;fcDrag=false;const m=$('#fcm');if(m)m.classList.remove('snap','fly')},{passive:true});
+$('#fc').addEventListener('touchmove',e=>{if(fcX==null)return;const dx=e.touches[0].clientX-fcX,dy=e.touches[0].clientY-fcY;
+  if(!fcDrag){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;if(Math.abs(dy)>Math.abs(dx)){fcX=null;return}fcDrag=true}
+  if(e.cancelable)e.preventDefault();fcDx=dx;const m=$('#fcm');if(m)m.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`;fcInd(dx)},{passive:false});
+$('#fc').addEventListener('touchend',e=>{if(fcX==null)return;fcX=null;if(!fcDrag)return;fcDrag=false;fcSw=true;setTimeout(()=>fcSw=false,400);
+  if(Math.abs(fcDx)>70){fcSwipe(fcDx<0?-1:1);return}
+  const m=$('#fcm');if(m){m.classList.add('snap');m.style.transform=''}fcInd(0)},{passive:true});
+$('#fc').addEventListener('touchcancel',()=>{fcX=null;fcDrag=false;const m=$('#fcm');if(m){m.classList.add('snap');m.style.transform=''}fcInd(0)});
 document.addEventListener('keydown',e=>{if(mode!=='fc'||!$('#ov').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
-  if(e.key==='ArrowLeft')fcGo(-1);else if(e.key==='ArrowRight')fcGo(1);else if(e.key===' '||e.key==='Enter'){e.preventDefault();fcFlip()}});
+  if(e.key==='ArrowLeft')fcSwipe(-1);else if(e.key==='ArrowRight')fcSwipe(1);else if(e.key===' '||e.key==='Enter'){e.preventDefault();fcFlip()}});
 function setFold(f){document.querySelector('header').classList.toggle('folded',f);$('#fold').textContent=f?'▼ Mở công cụ':'▲ Thu gọn';try{localStorage.setItem('dl_fold',f?'1':'')}catch(e){}}
 $('#fold').addEventListener('click',()=>setFold(!document.querySelector('header').classList.contains('folded')));
 setFold(foldSaved===null?window.innerWidth<600:!!foldSaved);
