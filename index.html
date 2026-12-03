@@ -193,12 +193,23 @@ header.m-fc .hrow{margin-bottom:0}
 .tabs button{color:var(--tc);background:var(--tb);transition:background .2s,color .2s,box-shadow .2s}
 .tabs button:hover{border-color:transparent;box-shadow:inset 0 0 0 2px var(--tc)}
 .tabs button.on{background:var(--tc);color:#fff;box-shadow:0 2px 6px color-mix(in srgb,var(--tc) 45%,transparent)}
+
+#info{width:28px;height:28px;padding:0;border-radius:50%;font:italic 700 16px Georgia,"Times New Roman",serif;line-height:1;color:#fff;background:var(--acc);border:none;flex:none;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+#info:hover{filter:brightness(1.1)}
+@media (max-width:600px){#info{order:1;width:26px;height:26px;font-size:15px}}
+.guide h3{margin:0 0 6px;font-size:21px;color:var(--acc);padding-right:44px}
+.guide .gi{color:var(--muted);font-size:14px;margin:0 0 10px}
+.guide section{border-left:4px solid var(--gc);background:#fafaf6;border-radius:10px;padding:8px 12px;margin-bottom:10px}
+.guide h4{margin:0 0 4px;font-size:16px;color:var(--gc)}
+.guide ul{margin:0;padding-left:18px;font-size:14.5px}
+.guide li{margin:3px 0}
 </style>
 </head>
 <body>
 <header>
   <div class="hrow"><h1>🌿 Ôn tập Nhận thức dược liệu <small>K79 · <span id="tot"></span> dược liệu</small></h1>
     <nav class="tabs" id="tabs"><button data-mode="fc"><span class="ic">🎴</span><span class="tx">Flashcard</span></button><button data-mode="study"><span class="ic">🃏</span><span class="tx">Thẻ học</span></button><button data-mode="list"><span class="ic">📋</span><span class="tx">Danh sách<span class="lg"> tên</span></span></button><button data-mode="conf"><span class="ic">🔍</span><span class="tx">Dễ nhầm<span class="lg"> lẫn</span></span></button><button data-mode="rand5"><span class="ic">🎲</span><span class="tx">Bốc 5<span class="lg"> cây</span></span></button></nav>
+    <button id="info" title="Hướng dẫn sử dụng" aria-label="Hướng dẫn sử dụng">i</button>
     <span id="progmini"></span>
     <button id="fold" title="Thu gọn / mở rộng thanh công cụ">▲ Thu gọn</button></div>
   <div id="tools">
@@ -541,6 +552,19 @@ document.addEventListener('keydown',e=>{if(mode!=='fc'||!$('#ov').hidden||/INPUT
   if(e.key==='ArrowLeft')fcSwipe(-1);else if(e.key==='ArrowRight')fcSwipe(1);else if(e.key===' '||e.key==='Enter'){e.preventDefault();fcFlip()}});
 function foldLabel(){const f=document.querySelector('header').classList.contains('folded');const c=`<span class="chev${f?'':' up'}"></span>`;$('#fold').innerHTML=f?(window.innerWidth<=600?esc($('#progmini').textContent||'Công cụ')+c:c+'Mở công cụ'):c+'Thu gọn'}
 window.addEventListener('resize',foldLabel);
+
+function openGuide(){
+  const sec=(c,t,items)=>`<section style="--gc:${c}"><h4>${t}</h4><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></section>`;
+  $('#pop').innerHTML=`<button class="x" id="px" aria-label="Đóng">✕</button><div class="guide"><h3>📘 Hướng dẫn sử dụng</h3>
+  <p class="gi">Tiến độ của em được lưu ngay trên trình duyệt của máy này, mỗi người dùng link sẽ có tiến độ riêng. Đổi máy, đổi trình duyệt, mở tab ẩn danh hoặc xóa dữ liệu trình duyệt thì tiến độ không theo sang.</p>
+  ${sec('#d6456a','🎴 Flashcard',['Mặt trước: ảnh đã che tên kèm đặc điểm nhận dạng. <b>Chạm vào thẻ</b> (hoặc nút 🔄 Lật thẻ) để lật ra tên và thông tin.','<b>Kéo/vuốt sang phải</b>: thẻ sau. <b>Kéo/vuốt sang trái</b>: thẻ trước. Trên máy tính dùng phím ← →, phím Space để lật.','<b>✅ Thuộc rồi / 😵 Chưa thuộc</b>: đánh dấu rồi tự sang thẻ sau. Bấm lại để bỏ. Phần này đếm riêng, không dính với tab Thẻ học.','<b>☆ Gắn sao</b> những cây hay quên, rồi chọn lọc “⭐ Có gắn sao” để ôn riêng.','Ô sắp xếp: ngẫu nhiên, tên, thứ tự file, họ, bộ phận dùng, nhóm hóa học. <b>Màu viền thẻ</b> và nhãn góc trái cho biết thẻ thuộc nhóm nào.','<b>🔀 Trộn lại</b> để xáo thứ tự mới.'])}
+  ${sec('#3f7d4e','🃏 Thẻ học',['Bấm <b>ảnh</b> để hiện/ẩn tên, bấm <b>ô thông tin</b> để hiện/ẩn thông tin.','Đánh dấu <b>📖 Đã học</b> và <b>☆ Đã thuộc</b> để theo dõi tiến độ.','Bấm nút <b>công cụ</b> ở góc trên để tìm kiếm, sắp xếp, lọc theo nhóm hóa học, theo tiến độ, chọn cách che ảnh.'])}
+  ${sec('#2f6fb3','📋 Danh sách tên',['Xem nhanh tất cả dược liệu dạng lưới, bấm vào một cây để xem ảnh to và đầy đủ thông tin.','Sắp xếp theo họ hoặc bộ phận dùng để thấy mỗi nhóm gồm những cây nào.'])}
+  ${sec('#c26a00','🔍 Dễ nhầm lẫn',['Các nhóm cây hay bị nhầm khi thi, kèm đặc điểm phân biệt và mẹo nhớ. Bấm ảnh để che/hiện nhãn tên.'])}
+  ${sec('#7a4fc4','🎲 Bốc 5 cây',['Bốc ngẫu nhiên 5 cây như lúc thi. Bấm ảnh để xem đáp án rồi tự chấm <b>✓ Em đúng</b> / <b>✗ Em sai</b>.','Bấm <b>🎲 Bốc 5 cây khác</b> để làm lượt mới.'])}
+  </div>`;
+  $('#ov').hidden=false;$('#ov').scrollTop=0;document.body.classList.add('lock')}
+$('#info').addEventListener('click',openGuide);
 function setFold(f){document.querySelector('header').classList.toggle('folded',f);foldLabel();try{localStorage.setItem('dl_fold',f?'1':'')}catch(e){}}
 $('#fold').addEventListener('click',()=>setFold(!document.querySelector('header').classList.contains('folded')));
 setFold(foldSaved===null?window.innerWidth<600:!!foldSaved);
