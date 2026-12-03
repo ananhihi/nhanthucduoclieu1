@@ -516,7 +516,7 @@ function fcCardHTML(){
   const top=mk(g.k),topF=mk('');
   return `<div class="fcwrap" id="fcw"><span class="fcind p" id="fcip">◀ Thẻ trước</span><span class="fcind n" id="fcin">Thẻ sau ▶</span><div class="fcmove" id="fcm"><div class="fccard ${fc.flip?'flip':''}" id="fcc" style="--gc:${g.c}">
     <div class="fcface fcfront">${topF}<div class="fcpw" style="max-width:min(100%,calc(56vh / ${d.ar||1}))">${picHTML(d,'',`<span class="hint">chạm để lật thẻ</span>`)}</div><div class="fcq">Dược liệu này là gì nhỉ? 🤔</div><div class="dd fcdd"><b>Đặc điểm nhận dạng:</b> ${d.dd?esc(d.dd):'<span class="miss">File chưa ghi</span>'}</div></div>
-    <div class="fcface fcback">${fcOn('grp')?top:mk('')}${fcOn('img')?`<div class="fcpw" style="max-width:min(100%,260px,calc(30vh / ${d.ar||1}))">${picHTML(d,'rev')}</div>`:''}${fcOn('name')?`<div class="fcname">${esc(d.name)}</div>`:''}${fcBackInfo(d)}</div>
+    <div class="fcface fcback">${fcOn('grp')?top:mk('')}${fcOn('img')?`<div class="fcpw" style="max-width:min(100%,calc(${fcImgVh(d)}vh / ${d.ar||1}))">${picHTML(d,'rev')}</div>`:''}${fcOn('name')?`<div class="fcname">${esc(d.name)}</div>`:''}${fcBackInfo(d)}</div>
   </div></div></div>
   <div class="fcacts"><button class="nav" data-fc="prev" title="Thẻ trước">◀</button>
     <button class="ng ${fcm[d.id]==='n'?'on':''}" data-fc="no">😵 Chưa thuộc</button>
@@ -538,6 +538,8 @@ function fcSelHTML(){
     <div class="fcsf"><span>Cùng một mục: thẻ thuộc <b>một trong</b> các ô đã tick. Khác mục: phải khớp <b>tất cả</b> các mục.</span>${n?'<button id="fcsclr">✕ Bỏ chọn hết</button>':''}</div></div></details>`}
 
 const fcOn=k=>fc.show.includes(k);
+function fcImgVh(d){let w=0;if(fcOn('sci')||fcOn('fam'))w+=1;if(fcOn('part'))w+=1;if(fcOn('chem'))w+=1+(d.chems.length>2?.6:0);if(fcOn('uses'))w+=1+Math.min(d.uses.length,4)*.7;if(fcOn('name'))w+=.6;
+  return Math.max(20,Math.round(56-w*5.2))}
 function fcBackInfo(d){
   const miss='<span class="miss">Chưa có trong file</span>';let l1='';
   if(fcOn('sci'))l1+=d.sci?`<span class="sci">${esc(d.sci)}</span>${d.sciwarn?' <span class="warn">⚠</span>':''}`:miss;
