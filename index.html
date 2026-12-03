@@ -13,7 +13,9 @@ header{position:sticky;top:0;z-index:20;background:#f6f4ee;border-bottom:1px sol
 h1{font-size:19px;margin:0}
 h1 small{font-weight:400;color:var(--muted);font-size:13px;margin-left:6px}
 .hrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-.hrow #fold{margin-left:auto}
+.hrow #fold{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+#fold .chev{display:inline-block;width:11px;height:11px;border-right:3px solid var(--acc);border-bottom:3px solid var(--acc);transform:translateY(-3px) rotate(45deg);border-radius:1px;flex:none}
+#fold .chev.up{transform:translateY(2px) rotate(-135deg)}
 #progmini{display:none;font-size:13px;color:var(--muted)}
 header.folded #tools{display:none}
 header.folded .hrow{margin-bottom:0}
@@ -526,7 +528,7 @@ $('#fc').addEventListener('pointercancel',e=>{if(e.pointerId!==fcPid)return;fcDx
 $('#fc').addEventListener('dragstart',e=>{if(e.target.closest('#fcw'))e.preventDefault()});
 document.addEventListener('keydown',e=>{if(mode!=='fc'||!$('#ov').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
   if(e.key==='ArrowLeft')fcSwipe(-1);else if(e.key==='ArrowRight')fcSwipe(1);else if(e.key===' '||e.key==='Enter'){e.preventDefault();fcFlip()}});
-function foldLabel(){const f=document.querySelector('header').classList.contains('folded');$('#fold').textContent=f?(window.innerWidth<=600?($('#progmini').textContent||'Công cụ')+' ▾':'▼ Mở công cụ'):'▲ Thu gọn'}
+function foldLabel(){const f=document.querySelector('header').classList.contains('folded');const c=`<span class="chev${f?'':' up'}"></span>`;$('#fold').innerHTML=f?(window.innerWidth<=600?esc($('#progmini').textContent||'Công cụ')+c:c+'Mở công cụ'):c+'Thu gọn'}
 window.addEventListener('resize',foldLabel);
 function setFold(f){document.querySelector('header').classList.toggle('folded',f);foldLabel();try{localStorage.setItem('dl_fold',f?'1':'')}catch(e){}}
 $('#fold').addEventListener('click',()=>setFold(!document.querySelector('header').classList.contains('folded')));
