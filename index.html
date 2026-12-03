@@ -182,6 +182,17 @@ header.m-fc .hrow{margin-bottom:0}
 .fcrow2 .star.on{background:#fff4cc;border-color:#e0a800;color:#7a5a00}
 .fchelp{font-size:12.5px;color:var(--muted);text-align:center;margin-top:10px}
 @media (max-width:600px){.fcacts{grid-template-columns:1fr 1fr}.fcacts .nav{display:none}.fcname{font-size:21px}.fcface{min-height:260px}}
+
+/* tab colors */
+.tabs{background:#efede6}
+.tabs button[data-mode=fc]{--tc:#d6456a;--tb:#fde8ee}
+.tabs button[data-mode=study]{--tc:#3f7d4e;--tb:#e6f2e8}
+.tabs button[data-mode=list]{--tc:#2f6fb3;--tb:#e5effa}
+.tabs button[data-mode=conf]{--tc:#c26a00;--tb:#fdf0dc}
+.tabs button[data-mode=rand5]{--tc:#7a4fc4;--tb:#efe8fb}
+.tabs button{color:var(--tc);background:var(--tb);transition:background .2s,color .2s,box-shadow .2s}
+.tabs button:hover{border-color:transparent;box-shadow:inset 0 0 0 2px var(--tc)}
+.tabs button.on{background:var(--tc);color:#fff;box-shadow:0 2px 6px color-mix(in srgb,var(--tc) 45%,transparent)}
 </style>
 </head>
 <body>
