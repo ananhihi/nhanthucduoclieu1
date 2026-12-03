@@ -43,7 +43,7 @@ label.tg{display:inline-flex;gap:5px;align-items:center;font-size:14px;cursor:po
 .prog{font-size:13px;color:var(--muted)}
 .help{font-size:12.5px;color:var(--muted);margin-top:6px}
 body.m-list .study-only{display:none}
-@media (max-width:600px){header{position:static;padding:8px 10px}header.folded{position:sticky}.tabs{flex:1 1 100%;order:3;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.tabs button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;font-size:11.5px;line-height:1.2;min-width:0}.tabs .ic{margin:0;font-size:18px;line-height:1.1}.tabs .tx{max-width:100%;overflow:hidden;text-overflow:ellipsis}.tabs .lg{display:none}h1{font-size:16px}h1 small{display:none}}
+@media (max-width:600px){header{position:static;padding:8px 10px}header.folded{position:sticky}.hrow{gap:8px}.hrow h1{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hrow #fold{order:2;margin-left:0;font-size:12.5px;padding:5px 9px;white-space:nowrap}header.folded #progmini{display:none}.tabs{flex:1 1 100%;order:3;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.tabs button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;font-size:11.5px;line-height:1.2;min-width:0}.tabs .ic{margin:0;font-size:18px;line-height:1.1}.tabs .tx{max-width:100%;overflow:hidden;text-overflow:ellipsis}.tabs .lg{display:none}h1{font-size:16px}h1 small{display:none}}
 main,.view{max-width:1200px;margin:0 auto;padding:14px 16px 60px}
 h2.grp{font-size:17px;margin:22px 0 10px;padding-bottom:4px;border-bottom:2px solid var(--acc);color:var(--acc)}
 h2.grp .c{font-weight:400;font-size:13px;color:var(--muted)}
@@ -329,7 +329,7 @@ function sections(list){
 function updProg(){
   const L=DATA.filter(d=>learned.has(d.id)).length,K=DATA.filter(d=>known.has(d.id)).length;
   $('#progtxt').innerHTML=`📖 Đã học <b>${L}</b> · ⭐ Đã thuộc <b>${K}</b> / ${DATA.length}`;
-  $('#progmini').textContent=`📖 ${L} · ⭐ ${K}/${DATA.length}`;
+  $('#progmini').textContent=`📖 ${L} · ⭐ ${K}/${DATA.length}`;if(typeof foldLabel==='function')foldLabel();
 }
 function render(){
   chips();updProg();
@@ -526,7 +526,9 @@ $('#fc').addEventListener('pointercancel',e=>{if(e.pointerId!==fcPid)return;fcDx
 $('#fc').addEventListener('dragstart',e=>{if(e.target.closest('#fcw'))e.preventDefault()});
 document.addEventListener('keydown',e=>{if(mode!=='fc'||!$('#ov').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
   if(e.key==='ArrowLeft')fcSwipe(-1);else if(e.key==='ArrowRight')fcSwipe(1);else if(e.key===' '||e.key==='Enter'){e.preventDefault();fcFlip()}});
-function setFold(f){document.querySelector('header').classList.toggle('folded',f);$('#fold').textContent=f?'▼ Mở công cụ':'▲ Thu gọn';try{localStorage.setItem('dl_fold',f?'1':'')}catch(e){}}
+function foldLabel(){const f=document.querySelector('header').classList.contains('folded');$('#fold').textContent=f?(window.innerWidth<=600?($('#progmini').textContent||'Công cụ')+' ▾':'▼ Mở công cụ'):'▲ Thu gọn'}
+window.addEventListener('resize',foldLabel);
+function setFold(f){document.querySelector('header').classList.toggle('folded',f);foldLabel();try{localStorage.setItem('dl_fold',f?'1':'')}catch(e){}}
 $('#fold').addEventListener('click',()=>setFold(!document.querySelector('header').classList.contains('folded')));
 setFold(foldSaved===null?window.innerWidth<600:!!foldSaved);
 setMode(mode);
