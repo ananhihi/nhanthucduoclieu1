@@ -48,9 +48,9 @@ h2.grp{font-size:17px;margin:22px 0 10px;padding-bottom:4px;border-bottom:2px so
 h2.grp .c{font-weight:400;font-size:13px;color:var(--muted)}
 h2.grp .vi{font-weight:500;color:var(--ink);font-size:15px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(540px,1fr));gap:14px}
-@media (max-width:620px){.grid{grid-template-columns:1fr}}
+@media (max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:minmax(0,46%) 1fr;gap:12px;align-items:start}
-.card{content-visibility:auto;contain-intrinsic-size:auto 460px}
+.card{content-visibility:auto;contain-intrinsic-block-size:auto 460px;min-width:0}
 .card.known{opacity:.75}
 @media (max-width:520px){.card{grid-template-columns:1fr}}
 .pic{position:relative;cursor:pointer;border-radius:8px;overflow:hidden;line-height:0;background:#ddd;user-select:none;-webkit-user-select:none}
@@ -88,12 +88,12 @@ details div{padding:4px 2px 0;white-space:pre-line;color:var(--ink)}
 .act.know.on{background:#fff4cc;border-color:#e0a800;color:#7a5a00}
 .empty{text-align:center;color:var(--muted);padding:40px}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
-@media (max-width:600px){.lgrid{grid-template-columns:1fr 1fr;gap:10px}}
+@media (max-width:600px){.lgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}}
 .cell{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;padding:0;text-align:left;display:block;width:100%}
 .cell .im{position:relative;overflow:hidden;background:#ddd;aspect-ratio:1/1}
 .cell .in{position:absolute}
 .cell .in img{position:absolute;display:block}
-.cell{content-visibility:auto;contain-intrinsic-size:auto 230px}
+.cell{content-visibility:auto;contain-intrinsic-block-size:auto 230px;min-width:0}
 .cell .nm{padding:7px 9px;font-weight:700;font-size:15px;line-height:1.25}
 .cell.known .nm{color:#9aa293;font-weight:600}
 .ov{position:fixed;inset:0;background:rgba(15,20,12,.62);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:24px 12px}
