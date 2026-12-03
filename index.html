@@ -507,8 +507,8 @@ function fcCardHTML(){
   if(!fc.ids.length)return `<div class="empty">${fc.filter==='star'?'Chưa gắn sao thẻ nào. Bấm ⭐ trên thẻ để gắn nha.':'Không có thẻ nào ở mục này nè 🥲'}</div>`;
   const d=byId[fc.ids[fc.i]],g=fcGroup(d),n=`${fc.i+1} / ${fc.ids.length}`;
   const badges=`${fcK(d.id)?'<span class="fcbadge k">✓ Thuộc rồi</span>':fcm[d.id]==='n'?'<span class="fcbadge s" style="background:#fdecea;color:#8e1b1b">✗ Chưa thuộc</span>':''}${star.has(d.id)?'<span class="fcbadge s">⭐</span>':''}`;
-  const mk=k=>`<div class="fctop"><span class="fcg" title="${esc(k)}">${esc(k)}</span>${badges}<span class="fcn">${n}</span></div>`;
-  const top=mk(g.k),topF=mk(fc.sort==='fam'?'Họ ?':(fc.sort==='az'||fc.sort==='za')?'Chữ cái ?':g.k);
+  const mk=k=>`<div class="fctop">${k?`<span class="fcg" title="${esc(k)}">${esc(k)}</span>`:''}${badges}<span class="fcn">${n}</span></div>`;
+  const top=mk(g.k),topF=mk('');
   return `<div class="fcwrap" id="fcw"><span class="fcind p" id="fcip">◀ Thẻ trước</span><span class="fcind n" id="fcin">Thẻ sau ▶</span><div class="fcmove" id="fcm"><div class="fccard ${fc.flip?'flip':''}" id="fcc" style="--gc:${g.c}">
     <div class="fcface fcfront">${topF}<div class="fcpw" style="max-width:min(100%,calc(56vh / ${d.ar||1}))">${picHTML(d,'',`<span class="hint">chạm để lật thẻ</span>`)}</div><div class="fcq">Dược liệu này là gì nhỉ? 🤔</div><div class="dd fcdd"><b>Đặc điểm nhận dạng:</b> ${d.dd?esc(d.dd):'<span class="miss">File chưa ghi</span>'}</div></div>
     <div class="fcface fcback">${top}<div class="fcpw" style="max-width:min(100%,260px,calc(30vh / ${d.ar||1}))">${picHTML(d,'rev')}</div><div class="fcname">${esc(d.name)}</div><div class="box">${infoHTML(d)}</div></div>
