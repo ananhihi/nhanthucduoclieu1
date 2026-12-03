@@ -192,7 +192,11 @@ header.m-fc .hrow{margin-bottom:0}
 .tabs button[data-mode=rand5]{--tc:#7258a3;--tb:#f5f1fc;--ta:#ddd2f4}
 .tabs button{color:var(--tc);background:var(--tb);transition:background .2s,color .2s,box-shadow .2s}
 .tabs button:hover{border-color:transparent;box-shadow:inset 0 0 0 2px var(--ta)}
-.tabs button.on{background:var(--ta);color:var(--tc);box-shadow:0 2px 6px color-mix(in srgb,var(--ta) 70%,transparent),inset 0 0 0 1.5px color-mix(in srgb,var(--tc) 25%,transparent)}
+.tabs button{position:relative;opacity:.62;filter:saturate(.75)}
+.tabs button:hover{opacity:.9}
+.tabs button.on{opacity:1;filter:none;background:var(--ta);color:var(--tc);font-weight:800;box-shadow:inset 0 0 0 2px var(--tc),0 3px 8px color-mix(in srgb,var(--tc) 30%,transparent);transform:translateY(-1px)}
+.tabs button.on::after{content:"";position:absolute;left:22%;right:22%;bottom:-6px;height:3px;border-radius:3px;background:var(--tc)}
+.tabs{padding-bottom:8px}
 
 #info{width:28px;height:28px;padding:0;border-radius:50%;font:italic 700 16px Georgia,"Times New Roman",serif;line-height:1;color:#fff;background:var(--acc);border:none;flex:none;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 #info:hover{filter:brightness(1.1)}
@@ -203,6 +207,19 @@ header.m-fc .hrow{margin-bottom:0}
 .guide h4{margin:0 0 4px;font-size:16px;color:var(--gc)}
 .guide ul{margin:0;padding-left:18px;font-size:14.5px}
 .guide li{margin:3px 0}
+
+.fcsel{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;font-size:14px;color:var(--ink)}
+.fcsel summary{cursor:pointer;padding:9px 12px;font-weight:700;list-style:none;display:flex;align-items:center;gap:8px}
+.fcsel summary::-webkit-details-marker{display:none}
+.fcsel summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:3px solid var(--acc);border-bottom:3px solid var(--acc);transform:translateY(-3px) rotate(45deg);transition:transform .2s}
+.fcsel[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.fcsn{background:var(--acc);color:#fff;font-size:12px;padding:2px 8px;border-radius:999px}
+.fcsm{font-weight:400;color:var(--muted);font-size:13px}
+.fcsb{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px}
+.fcsh{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:5px;font-weight:700}
+.fcsg .chips{max-height:180px;overflow-y:auto}
+.fcsf{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.fcsf button{flex:none;font-size:13px;padding:5px 10px}
 </style>
 </head>
 <body>
@@ -449,11 +466,11 @@ $('#main').addEventListener('click',e=>{
 
 /* ===== Flashcard ===== */
 const FCPAL=['#2e7d32','#1565c0','#c62828','#ef6c00','#6a1b9a','#00838f','#ad1457','#9e7c00','#5d4037','#3949ab','#00796b','#d84315','#7b1fa2','#546e7a'];
-const fc={sort:'rand',filter:'all',ids:[],i:0,flip:false,order:{}};
+const fc={sel:{part:[],chem:[],fam:[]},selOpen:false,sort:'rand',filter:'all',ids:[],i:0,flip:false,order:{}};
 let star=new Set(),fcm={};
-try{star=new Set(JSON.parse(localStorage.getItem('dl_star')||'[]'));fcm=JSON.parse(localStorage.getItem('dl_fcmark')||'{}')||{};const o=JSON.parse(localStorage.getItem('dl_fc')||'{}');if(o.sort)fc.sort=o.sort;if(o.filter)fc.filter=o.filter;fc.last=o.id}catch(e){}
+try{star=new Set(JSON.parse(localStorage.getItem('dl_star')||'[]'));fcm=JSON.parse(localStorage.getItem('dl_fcmark')||'{}')||{};const o=JSON.parse(localStorage.getItem('dl_fc')||'{}');if(o.sort)fc.sort=o.sort;if(o.filter)fc.filter=o.filter;if(o.sel)fc.sel={part:o.sel.part||[],chem:o.sel.chem||[],fam:o.sel.fam||[]};fc.last=o.id}catch(e){}
 const fcK=id=>fcm[id]==='y';
-const fcSave=()=>{try{localStorage.setItem('dl_star',JSON.stringify([...star]));localStorage.setItem('dl_fcmark',JSON.stringify(fcm));localStorage.setItem('dl_fc',JSON.stringify({sort:fc.sort,filter:fc.filter,id:fc.ids[fc.i]}))}catch(e){}};
+const fcSave=()=>{try{localStorage.setItem('dl_star',JSON.stringify([...star]));localStorage.setItem('dl_fcmark',JSON.stringify(fcm));localStorage.setItem('dl_fc',JSON.stringify({sort:fc.sort,filter:fc.filter,sel:fc.sel,id:fc.ids[fc.i]}))}catch(e){}};
 function fcShuffle(){DATA.forEach(d=>fc.order[d.id]=Math.random())}
 fcShuffle();
 const FAMS=[...new Set(DATA.map(d=>d.famsci||'Chưa rõ họ'))].sort((a,b)=>coll.compare(a,b));
@@ -468,7 +485,8 @@ function fcGroup(d){
     default:return {k:d.pg,c:FCPAL[PARTS.indexOf(d.pg)%FCPAL.length]}
   }}
 function fcBuild(keepId){
-  let a=DATA.filter(d=>fc.filter==='all'||(fc.filter==='notknown'&&!fcK(d.id))||(fc.filter==='known'&&fcK(d.id))||(fc.filter==='star'&&star.has(d.id)));
+  const S=fc.sel;
+  let a=DATA.filter(d=>(!S.part.length||S.part.includes(d.pg))&&(!S.chem.length||d.groups.some(g=>S.chem.includes(g)))&&(!S.fam.length||S.fam.includes(d.famsci||'Chưa rõ họ'))).filter(d=>fc.filter==='all'||(fc.filter==='notknown'&&!fcK(d.id))||(fc.filter==='known'&&fcK(d.id))||(fc.filter==='star'&&star.has(d.id)));
   const byName=(x,y)=>coll.compare(x.name,y.name);
   if(fc.sort==='az')a.sort(byName);
   else if(fc.sort==='za')a.sort((x,y)=>byName(y,x));
@@ -495,7 +513,18 @@ function fcCardHTML(){
   <div class="fchelp">Chạm thẻ để lật · Kéo/vuốt trái: thẻ trước · Kéo/vuốt phải: thẻ sau${window.matchMedia('(hover:hover)').matches?' · Phím ← → để chuyển, Space để lật':''}</div>`}
 function fcStat(){const t=fc.ids.length,k=fc.ids.filter(fcK).length,s=fc.ids.filter(id=>star.has(id)).length;
   return `<div class="fcstat"><span>✅ Đã thuộc <b>${k}</b>/${t} thẻ · ⭐ ${s}</span><span>Tổng ${DATA.length} dược liệu</span></div><div class="fcbarp"><i style="width:${t?k/t*100:0}%"></i></div>`}
+
+function fcSelHTML(){
+  const S=fc.sel,n=S.part.length+S.chem.length+S.fam.length;
+  const cnt=(f)=>{const c={};DATA.forEach(d=>[].concat(f(d)).forEach(k=>c[k]=(c[k]||0)+1));return c};
+  const cp=cnt(d=>d.pg),cc=cnt(d=>d.groups),cf=cnt(d=>d.famsci||'Chưa rõ họ');
+  const grp=(key,title,list,c,lab)=>`<div class="fcsg"><div class="fcsh">${title}</div><div class="chips">${list.filter(k=>c[k]).map(k=>`<span class="chip ${S[key].includes(k)?'on':''}" data-sel="${key}" data-v="${esc(k)}">${S[key].includes(k)?'✓ ':''}${esc(lab?lab(k):k)}<span class="n">${c[k]}</span></span>`).join('')}</div></div>`;
+  const famvi={};DATA.forEach(d=>{if(d.famsci&&d.famvi)famvi[d.famsci]=d.famvi});
+  return `<details class="fcsel" id="fcsel" ${fc.selOpen?'open':''}><summary>🎯 Chỉ học nhóm đã chọn ${n?`<b class="fcsn">${n} đang chọn</b>`:'<span class="fcsm">(đang học tất cả)</span>'}</summary>
+    <div class="fcsb">${grp('part','Bộ phận dùng',PARTS,cp)}${grp('chem','Nhóm hóa học',ORDER,cc)}${grp('fam','Họ',FAMS,cf,k=>famvi[k]?`${k} (${famvi[k]})`:k)}
+    <div class="fcsf"><span>Cùng một mục: thẻ thuộc <b>một trong</b> các ô đã tick. Khác mục: phải khớp <b>tất cả</b> các mục.</span>${n?'<button id="fcsclr">✕ Bỏ chọn hết</button>':''}</div></div></details>`}
 function renderFC(){
+  const od=document.getElementById('fcsel');if(od)fc.selOpen=od.open;
   if(!fc.ids.length&&!fc.built){fc.built=true;fcBuild(fc.last)}
   $('#fc').innerHTML=`<div class="fcbar">
     <select id="fcsort" title="Sắp xếp thẻ">
@@ -505,7 +534,7 @@ function renderFC(){
     <select id="fcfilter" title="Lọc thẻ">
       <option value="all">Tất cả thẻ</option><option value="notknown">Chưa thuộc</option><option value="known">Đã thuộc</option><option value="star">⭐ Có gắn sao</option></select>
     <button class="primary" id="fcmix">🔀 Trộn lại</button></div>
-    <div id="fcst">${fcStat()}</div><div id="fcbody">${fcCardHTML()}</div>`;
+    ${fcSelHTML()}<div id="fcst">${fcStat()}</div><div id="fcbody">${fcCardHTML()}</div>`;
   $('#fcsort').value=fc.sort;$('#fcfilter').value=fc.filter}
 function fcRefresh(anim){$('#fcbody').innerHTML=fcCardHTML();$('#fcst').innerHTML=fcStat();fcSave();
   if(anim){const w=$('#fcw');if(w)w.classList.add(anim==='next'?'go-next':'go-prev')}}
@@ -520,6 +549,8 @@ $('#fc').addEventListener('change',e=>{
   if(e.target.id==='fcfilter'){fc.filter=e.target.value;fcBuild(fc.ids[fc.i]);fcRefresh()}});
 $('#fc').addEventListener('click',e=>{
   if(fcSw){fcSw=false;return}
+  const sc=e.target.closest('[data-sel]');if(sc){const L=fc.sel[sc.dataset.sel],v=sc.dataset.v,k=L.indexOf(v);k>=0?L.splice(k,1):L.push(v);fcBuild(fc.ids[fc.i]);renderFC();fcSave();return}
+  if(e.target.closest('#fcsclr')){fc.sel={part:[],chem:[],fam:[]};fcBuild(fc.ids[fc.i]);renderFC();fcSave();return}
   if(e.target.closest('#fcmix')){fcShuffle();fc.sort='rand';$('#fcsort').value='rand';fcBuild(null);fcRefresh('next');return}
   const b=e.target.closest('[data-fc]');
   if(b){const a=b.dataset.fc;
