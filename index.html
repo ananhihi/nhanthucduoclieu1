@@ -184,15 +184,15 @@ header.m-fc .hrow{margin-bottom:0}
 @media (max-width:600px){.fcacts{grid-template-columns:1fr 1fr}.fcacts .nav{display:none}.fcname{font-size:21px}.fcface{min-height:260px}}
 
 /* tab colors */
-.tabs{background:#efede6}
-.tabs button[data-mode=fc]{--tc:#d6456a;--tb:#fde8ee}
-.tabs button[data-mode=study]{--tc:#3f7d4e;--tb:#e6f2e8}
-.tabs button[data-mode=list]{--tc:#2f6fb3;--tb:#e5effa}
-.tabs button[data-mode=conf]{--tc:#c26a00;--tb:#fdf0dc}
-.tabs button[data-mode=rand5]{--tc:#7a4fc4;--tb:#efe8fb}
+.tabs{background:#f3f1ec}
+.tabs button[data-mode=fc]{--tc:#b0476a;--tb:#fdf0f4;--ta:#f8cbd8}
+.tabs button[data-mode=study]{--tc:#467a53;--tb:#eff7f0;--ta:#c9e7cf}
+.tabs button[data-mode=list]{--tc:#45709f;--tb:#eff5fc;--ta:#c8dcf3}
+.tabs button[data-mode=conf]{--tc:#a26c22;--tb:#fef6ea;--ta:#f8dfb6}
+.tabs button[data-mode=rand5]{--tc:#7258a3;--tb:#f5f1fc;--ta:#ddd2f4}
 .tabs button{color:var(--tc);background:var(--tb);transition:background .2s,color .2s,box-shadow .2s}
-.tabs button:hover{border-color:transparent;box-shadow:inset 0 0 0 2px var(--tc)}
-.tabs button.on{background:var(--tc);color:#fff;box-shadow:0 2px 6px color-mix(in srgb,var(--tc) 45%,transparent)}
+.tabs button:hover{border-color:transparent;box-shadow:inset 0 0 0 2px var(--ta)}
+.tabs button.on{background:var(--ta);color:var(--tc);box-shadow:0 2px 6px color-mix(in srgb,var(--ta) 70%,transparent),inset 0 0 0 1.5px color-mix(in srgb,var(--tc) 25%,transparent)}
 
 #info{width:28px;height:28px;padding:0;border-radius:50%;font:italic 700 16px Georgia,"Times New Roman",serif;line-height:1;color:#fff;background:var(--acc);border:none;flex:none;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 #info:hover{filter:brightness(1.1)}
@@ -557,11 +557,11 @@ function openGuide(){
   const sec=(c,t,items)=>`<section style="--gc:${c}"><h4>${t}</h4><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></section>`;
   $('#pop').innerHTML=`<button class="x" id="px" aria-label="Đóng">✕</button><div class="guide"><h3>📘 Hướng dẫn sử dụng</h3>
   <p class="gi">Tiến độ của em được lưu ngay trên trình duyệt của máy này, mỗi người dùng link sẽ có tiến độ riêng. Đổi máy, đổi trình duyệt, mở tab ẩn danh hoặc xóa dữ liệu trình duyệt thì tiến độ không theo sang.</p>
-  ${sec('#d6456a','🎴 Flashcard',['Mặt trước: ảnh đã che tên kèm đặc điểm nhận dạng. <b>Chạm vào thẻ</b> (hoặc nút 🔄 Lật thẻ) để lật ra tên và thông tin.','<b>Kéo/vuốt sang phải</b>: thẻ sau. <b>Kéo/vuốt sang trái</b>: thẻ trước. Trên máy tính dùng phím ← →, phím Space để lật.','<b>✅ Thuộc rồi / 😵 Chưa thuộc</b>: đánh dấu rồi tự sang thẻ sau. Bấm lại để bỏ. Phần này đếm riêng, không dính với tab Thẻ học.','<b>☆ Gắn sao</b> những cây hay quên, rồi chọn lọc “⭐ Có gắn sao” để ôn riêng.','Ô sắp xếp: ngẫu nhiên, tên, thứ tự file, họ, bộ phận dùng, nhóm hóa học. <b>Màu viền thẻ</b> và nhãn góc trái cho biết thẻ thuộc nhóm nào.','<b>🔀 Trộn lại</b> để xáo thứ tự mới.'])}
-  ${sec('#3f7d4e','🃏 Thẻ học',['Bấm <b>ảnh</b> để hiện/ẩn tên, bấm <b>ô thông tin</b> để hiện/ẩn thông tin.','Đánh dấu <b>📖 Đã học</b> và <b>☆ Đã thuộc</b> để theo dõi tiến độ.','Bấm nút <b>công cụ</b> ở góc trên để tìm kiếm, sắp xếp, lọc theo nhóm hóa học, theo tiến độ, chọn cách che ảnh.'])}
-  ${sec('#2f6fb3','📋 Danh sách tên',['Xem nhanh tất cả dược liệu dạng lưới, bấm vào một cây để xem ảnh to và đầy đủ thông tin.','Sắp xếp theo họ hoặc bộ phận dùng để thấy mỗi nhóm gồm những cây nào.'])}
-  ${sec('#c26a00','🔍 Dễ nhầm lẫn',['Các nhóm cây hay bị nhầm khi thi, kèm đặc điểm phân biệt và mẹo nhớ. Bấm ảnh để che/hiện nhãn tên.'])}
-  ${sec('#7a4fc4','🎲 Bốc 5 cây',['Bốc ngẫu nhiên 5 cây như lúc thi. Bấm ảnh để xem đáp án rồi tự chấm <b>✓ Em đúng</b> / <b>✗ Em sai</b>.','Bấm <b>🎲 Bốc 5 cây khác</b> để làm lượt mới.'])}
+  ${sec('#b0476a','🎴 Flashcard',['Mặt trước: ảnh đã che tên kèm đặc điểm nhận dạng. <b>Chạm vào thẻ</b> (hoặc nút 🔄 Lật thẻ) để lật ra tên và thông tin.','<b>Kéo/vuốt sang phải</b>: thẻ sau. <b>Kéo/vuốt sang trái</b>: thẻ trước. Trên máy tính dùng phím ← →, phím Space để lật.','<b>✅ Thuộc rồi / 😵 Chưa thuộc</b>: đánh dấu rồi tự sang thẻ sau. Bấm lại để bỏ. Phần này đếm riêng, không dính với tab Thẻ học.','<b>☆ Gắn sao</b> những cây hay quên, rồi chọn lọc “⭐ Có gắn sao” để ôn riêng.','Ô sắp xếp: ngẫu nhiên, tên, thứ tự file, họ, bộ phận dùng, nhóm hóa học. <b>Màu viền thẻ</b> và nhãn góc trái cho biết thẻ thuộc nhóm nào.','<b>🔀 Trộn lại</b> để xáo thứ tự mới.'])}
+  ${sec('#467a53','🃏 Thẻ học',['Bấm <b>ảnh</b> để hiện/ẩn tên, bấm <b>ô thông tin</b> để hiện/ẩn thông tin.','Đánh dấu <b>📖 Đã học</b> và <b>☆ Đã thuộc</b> để theo dõi tiến độ.','Bấm nút <b>công cụ</b> ở góc trên để tìm kiếm, sắp xếp, lọc theo nhóm hóa học, theo tiến độ, chọn cách che ảnh.'])}
+  ${sec('#45709f','📋 Danh sách tên',['Xem nhanh tất cả dược liệu dạng lưới, bấm vào một cây để xem ảnh to và đầy đủ thông tin.','Sắp xếp theo họ hoặc bộ phận dùng để thấy mỗi nhóm gồm những cây nào.'])}
+  ${sec('#a26c22','🔍 Dễ nhầm lẫn',['Các nhóm cây hay bị nhầm khi thi, kèm đặc điểm phân biệt và mẹo nhớ. Bấm ảnh để che/hiện nhãn tên.'])}
+  ${sec('#7258a3','🎲 Bốc 5 cây',['Bốc ngẫu nhiên 5 cây như lúc thi. Bấm ảnh để xem đáp án rồi tự chấm <b>✓ Em đúng</b> / <b>✗ Em sai</b>.','Bấm <b>🎲 Bốc 5 cây khác</b> để làm lượt mới.'])}
   </div>`;
   $('#ov').hidden=false;$('#ov').scrollTop=0;document.body.classList.add('lock')}
 $('#info').addEventListener('click',openGuide);
