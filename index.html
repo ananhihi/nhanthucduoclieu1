@@ -283,6 +283,8 @@ header.m-fc .hrow{margin-bottom:0}
 .tabs .sm{display:none}
 @media (max-width:600px){.tabs .sm{display:inline}}
 @media (max-width:370px){.tabs button{font-size:9.5px}}
+.qimg{margin:4px auto 10px}
+#qimgt.on{background:#bfe6e3;border-color:#2f7f80;color:#1f5f60}
 </style>
 </head>
 <body>
@@ -673,9 +675,9 @@ window.addEventListener('resize',foldLabel);
 
 
 /* ===== Trắc nghiệm ===== */
-const qz={sel:{part:[],chem:[],fam:[]},n:10,ids:[],i:0,ans:{},opts:{},started:false,done:false};
-try{const o=JSON.parse(localStorage.getItem('dl_quiz')||'{}');if(o.sel)qz.sel={part:o.sel.part||[],chem:o.sel.chem||[],fam:o.sel.fam||[]};if(o.n)qz.n=o.n}catch(e){}
-const qSave=()=>{try{localStorage.setItem('dl_quiz',JSON.stringify({sel:qz.sel,n:qz.n}))}catch(e){}};
+const qz={img:false,sel:{part:[],chem:[],fam:[]},n:10,ids:[],i:0,ans:{},opts:{},started:false,done:false};
+try{const o=JSON.parse(localStorage.getItem('dl_quiz')||'{}');if(o.sel)qz.sel={part:o.sel.part||[],chem:o.sel.chem||[],fam:o.sel.fam||[]};if(o.n)qz.n=o.n;qz.img=!!o.img}catch(e){}
+const qSave=()=>{try{localStorage.setItem('dl_quiz',JSON.stringify({sel:qz.sel,n:qz.n,img:qz.img}))}catch(e){}};
 function qPool(){const S=qz.sel;return DATA.filter(d=>(!S.part.length||S.part.includes(d.pg))&&(!S.chem.length||d.groups.some(g=>S.chem.includes(g)))&&(!S.fam.length||S.fam.includes(d.famsci||'Chưa rõ họ')))}
 function qText(d){const seg=[];
   const sf=[d.sci?`<i>${esc(d.sci)}</i>`:'',d.famsci?esc(d.famsci):''].filter(Boolean).join(' – ');if(sf)seg.push(sf);
@@ -698,16 +700,17 @@ function qSetupHTML(){const n=qPool().length,sl=qz.sel.part.length+qz.sel.chem.l
   return `<div class="qset"><h3>📝 Trắc nghiệm</h3><p class="gi">Mỗi câu cho tên một dược liệu, chọn đáp án đúng gồm tên khoa học – họ, bộ phận dùng, thành phần hóa học và công dụng. Tick nhóm bên dưới để giới hạn phạm vi (để trống là làm tất cả).</p>
     ${qSelHTML()}
     <div class="qrow"><span class="lb">Số câu:</span>${[5,10,20,30,'all'].map(v=>`<span class="chip ${qz.n===v?'on':''}" data-qn="${v}">${v==='all'?'Tất cả':v}</span>`).join('')}</div>
+    <div class="qrow"><span class="lb">Ảnh trong câu hỏi:</span><span class="chip ${qz.img?'':'on'}" data-qimg="0">Không</span><span class="chip ${qz.img?'on':''}" data-qimg="1">🖼 Có ảnh</span></div>
     <div class="qrow"><button class="qstart" id="qgo" ${n?'':'disabled'}>▶ Bắt đầu (${qz.n==='all'?n:Math.min(qz.n,n)} câu)</button><span class="lb">Phạm vi: ${n} dược liệu${sl?` · <a href="#" id="qclr">bỏ chọn nhóm</a>`:''}</span></div></div>`}
 function qQuestionHTML(){const id=qz.ids[qz.i],d=byId[id],a=qz.ans[id],done=a!=null,t=qz.ids.length,answered=Object.keys(qz.ans).length;
   const opts=qz.opts[id].map((oid,k)=>{let c='';if(done){if(oid===id)c='ok';else if(oid===a)c='ng';else c='dim'}
     return `<button class="qopt ${c}" data-qa="${oid}" ${done?'disabled':''}><span class="k">${'ABCD'[k]}</span><span>${qText(byId[oid])}</span></button>`}).join('');
-  return `<div class="qtop"><span>Câu <b>${qz.i+1}</b>/${t} · Đúng <b style="color:#2e7d32">${qScore()}</b>/${answered}</span><button id="qquit">⟲ Đổi phạm vi</button></div>
+  return `<div class="qtop"><span>Câu <b>${qz.i+1}</b>/${t} · Đúng <b style="color:#2e7d32">${qScore()}</b>/${answered}</span><button id="qimgt" class="${qz.img?'on':''}" title="Bật/tắt ảnh trong câu hỏi">🖼 Ảnh: ${qz.img?'bật':'tắt'}</button><button id="qquit" style="margin-left:0">⟲ Đổi phạm vi</button></div>
     <div class="qbar"><i style="width:${answered/t*100}%"></i></div>
-    <div class="qcard"><div class="qq">Câu ${qz.i+1}</div><div class="qname">${esc(d.name)}</div><div class="qask">Thông tin nào đúng với dược liệu này?</div>
+    <div class="qcard"><div class="qq">Câu ${qz.i+1}</div><div class="qname">${esc(d.name)}</div>${qz.img?`<div class="qimg" style="max-width:min(100%,calc(34vh / ${d.ar||1}))">${picHTML(d,'rev')}</div>`:''}<div class="qask">Thông tin nào đúng với dược liệu này?</div>
       <div class="qopts">${opts}</div>
       ${done?`<div class="qfb"><span class="msg ${a===id?'ok':'ng'}">${a===id?'✓ Chính xác!':'✗ Chưa đúng, đáp án là '+'ABCD'[qz.opts[id].indexOf(id)]}</span><button id="qnext">${qz.i+1<t?'Câu tiếp ▶':'Xem kết quả 🏁'}</button></div>
-        <div class="qpic">${picHTML(d,'rev')}</div>`:''}</div>
+        ${qz.img?'':`<div class="qpic">${picHTML(d,'rev')}</div>`}`:''}</div>
     <div class="qhelp">Bấm vào đáp án để chọn${window.matchMedia('(hover:hover)').matches?' · Phím A B C D hoặc 1 2 3 4 · Enter: câu tiếp':''}</div>`}
 function qResultHTML(){const t=qz.ids.length,k=qScore(),pct=Math.round(k/t*100),wrong=qz.ids.filter(id=>qz.ans[id]!==id);
   const cm=pct===100?'Tuyệt vời, không sai câu nào! 🎉':pct>=80?'Giỏi lắm, sắp thuộc hết rồi! 💪':pct>=50?'Ổn rồi, ôn thêm mấy câu sai nha 📚':'Cố lên, làm lại vài lượt là nhớ thôi 🌱';
@@ -719,6 +722,8 @@ function qAnswer(oid){const id=qz.ids[qz.i];if(qz.ans[id]!=null)return;qz.ans[id
 function qNext(){const id=qz.ids[qz.i];if(qz.ans[id]==null)return;if(qz.i+1<qz.ids.length){qz.i++;renderQuiz();window.scrollTo(0,0)}else{qz.done=true;renderQuiz();window.scrollTo(0,0)}}
 $('#quiz').addEventListener('click',e=>{
   const sc=e.target.closest('[data-qsel]');if(sc){const L=qz.sel[sc.dataset.qsel],v=sc.dataset.v,k=L.indexOf(v);k>=0?L.splice(k,1):L.push(v);qSave();renderQuiz();return}
+  const qi=e.target.closest('[data-qimg]');if(qi){qz.img=qi.dataset.qimg==='1';qSave();renderQuiz();return}
+  if(e.target.closest('#qimgt')){qz.img=!qz.img;qSave();renderQuiz();return}
   const qn=e.target.closest('[data-qn]');if(qn){qz.n=qn.dataset.qn==='all'?'all':+qn.dataset.qn;qSave();renderQuiz();return}
   if(e.target.closest('#qclr')){e.preventDefault();qz.sel={part:[],chem:[],fam:[]};qSave();renderQuiz();return}
   if(e.target.closest('#qgo')||e.target.closest('#qagain')){qNew();return}
