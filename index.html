@@ -697,7 +697,7 @@ function qSelHTML(){const S=qz.sel;
 function qSetupHTML(){const n=qPool().length,sl=qz.sel.part.length+qz.sel.chem.length+qz.sel.fam.length;
   return `<div class="qset"><h3>📝 Trắc nghiệm</h3><p class="gi">Mỗi câu cho tên một dược liệu, chọn đáp án đúng gồm tên khoa học – họ, bộ phận dùng, thành phần hóa học và công dụng. Tick nhóm bên dưới để giới hạn phạm vi (để trống là làm tất cả).</p>
     ${qSelHTML()}
-    <div class="qrow"><span class="lb">Số câu:</span>${[10,20,30,'all'].map(v=>`<span class="chip ${qz.n===v?'on':''}" data-qn="${v}">${v==='all'?'Tất cả':v}</span>`).join('')}</div>
+    <div class="qrow"><span class="lb">Số câu:</span>${[5,10,20,30,'all'].map(v=>`<span class="chip ${qz.n===v?'on':''}" data-qn="${v}">${v==='all'?'Tất cả':v}</span>`).join('')}</div>
     <div class="qrow"><button class="qstart" id="qgo" ${n?'':'disabled'}>▶ Bắt đầu (${qz.n==='all'?n:Math.min(qz.n,n)} câu)</button><span class="lb">Phạm vi: ${n} dược liệu${sl?` · <a href="#" id="qclr">bỏ chọn nhóm</a>`:''}</span></div></div>`}
 function qQuestionHTML(){const id=qz.ids[qz.i],d=byId[id],a=qz.ans[id],done=a!=null,t=qz.ids.length,answered=Object.keys(qz.ans).length;
   const opts=qz.opts[id].map((oid,k)=>{let c='';if(done){if(oid===id)c='ok';else if(oid===a)c='ng';else c='dim'}
