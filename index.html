@@ -48,7 +48,7 @@ label.tg{display:inline-flex;gap:5px;align-items:center;font-size:14px;cursor:po
 .prog{font-size:13px;color:var(--muted)}
 .help{font-size:12.5px;color:var(--muted);margin-top:6px}
 body.m-list .study-only{display:none}
-@media (max-width:600px){header{position:static;padding:8px 10px}header.folded{position:sticky}.hrow{gap:8px}.hrow h1{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hrow #fold{order:2;margin-left:0;font-size:12.5px;padding:5px 9px;white-space:nowrap}header.folded #progmini{display:none}.tabs{flex:1 1 100%;order:3;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.tabs button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;font-size:11.5px;line-height:1.2;min-width:0}.tabs .ic{margin:0;font-size:18px;line-height:1.1}.tabs .tx{max-width:100%;overflow:hidden;text-overflow:ellipsis}.tabs .lg{display:none}h1{font-size:16px}h1 small{display:none}}
+@media (max-width:600px){header{position:static;padding:8px 10px}header.folded{position:sticky}.hrow{gap:8px}.hrow h1{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hrow #fold{order:2;margin-left:0;font-size:12.5px;padding:5px 9px;white-space:nowrap}header.folded #progmini{display:none}.tabs{flex:1 1 100%;order:3;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}.tabs button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;font-size:11.5px;line-height:1.2;min-width:0}.tabs .ic{margin:0;font-size:18px;line-height:1.1}.tabs .tx{max-width:100%;overflow:hidden;text-overflow:ellipsis}.tabs .lg{display:none}h1{font-size:16px}h1 small{display:none}}
 main,.view{max-width:1200px;margin:0 auto;padding:14px 16px 60px}
 h2.grp{font-size:17px;margin:22px 0 10px;padding-bottom:4px;border-bottom:2px solid var(--acc);color:var(--acc)}
 h2.grp .c{font-weight:400;font-size:13px;color:var(--muted)}
@@ -136,7 +136,8 @@ details div{padding:4px 2px 0;white-space:pre-line;color:var(--ink)}
 .cintro{color:var(--muted);font-size:14px;margin:0 0 12px}
 
 /* ===== Flashcard ===== */
-header.m-fc #tools,header.m-fc #fold,header.m-fc #progmini{display:none}
+header.m-fc #tools,header.m-fc #fold,header.m-fc #progmini,header.m-quiz #tools,header.m-quiz #fold,header.m-quiz #progmini{display:none}
+header.m-quiz .hrow{margin-bottom:0}
 header.m-fc .hrow{margin-bottom:0}
 #fc{max-width:640px;overflow-x:clip}
 .fcbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
@@ -193,6 +194,7 @@ header.m-fc .hrow{margin-bottom:0}
 .tabs button[data-mode=list]{--tc:#45709f;--tb:#eff5fc;--ta:#c8dcf3}
 .tabs button[data-mode=conf]{--tc:#a26c22;--tb:#fef6ea;--ta:#f8dfb6}
 .tabs button[data-mode=rand5]{--tc:#7258a3;--tb:#f5f1fc;--ta:#ddd2f4}
+.tabs button[data-mode=quiz]{--tc:#2f7f80;--tb:#ecf8f7;--ta:#bfe6e3}
 .tabs button{color:var(--tc);background:var(--tb);transition:background .2s,color .2s,box-shadow .2s}
 .tabs button:hover{border-color:transparent;box-shadow:inset 0 0 0 2px var(--ta)}
 .tabs button{position:relative;opacity:.62;filter:saturate(.75)}
@@ -234,12 +236,59 @@ header.m-fc .hrow{margin-bottom:0}
 .fcback>.fctop+*{margin-top:auto}
 .fcback>:last-child{margin-bottom:auto}
 .fcback>.fcname:last-child{font-size:30px}
+
+/* ===== Trắc nghiệm ===== */
+#quiz{max-width:760px;--qc:#2f7f80}
+.qset{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.qset h3{margin:0 0 4px;font-size:18px;color:var(--qc)}
+.qset .gi{color:var(--muted);font-size:13.5px;margin:0 0 10px}
+.qrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.qrow .lb{font-size:13px;color:var(--muted);font-weight:700}
+.qrow .chip.on,.qset .chip.on{background:var(--qc);border-color:var(--qc)}
+.qstart{background:var(--qc);color:#fff;border-color:var(--qc);font-weight:700;font-size:16px;padding:11px 18px;border-radius:12px}
+.qtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:14px;color:var(--muted)}
+.qtop b{color:var(--ink)}
+.qtop button{margin-left:auto;font-size:13px;padding:6px 10px}
+.qbar{height:6px;background:#e5e3da;border-radius:99px;overflow:hidden;margin-bottom:12px}
+.qbar i{display:block;height:100%;background:var(--qc);transition:width .3s}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 6px 18px rgba(30,40,20,.07)}
+.qq{font-size:13px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.qname{font-size:26px;font-weight:800;color:var(--qc);margin:2px 0 4px;line-height:1.2}
+.qask{font-size:14px;color:var(--muted);margin-bottom:10px}
+.qopts{display:flex;flex-direction:column;gap:9px}
+.qopt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:#fafaf6;font-size:14.5px;line-height:1.45}
+.qopt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#fff;border:2px solid var(--line);color:var(--muted)}
+.qopt:hover{border-color:var(--qc)}
+.qopt.ok{background:#e8f5e9;border-color:#2e7d32}.qopt.ok .k{background:#2e7d32;border-color:#2e7d32;color:#fff}
+.qopt.ng{background:#fdecea;border-color:#c62828}.qopt.ng .k{background:#c62828;border-color:#c62828;color:#fff}
+.qopt.dim{opacity:.55}
+.qopt .sep{color:#b3b8ab;margin:0 3px}
+.qopt i{font-weight:600}
+.qfb{margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.qfb .msg{font-weight:800;font-size:16px}
+.qfb .msg.ok{color:#2e7d32}.qfb .msg.ng{color:#c62828}
+.qfb button{margin-left:auto;background:var(--qc);color:#fff;border-color:var(--qc);font-weight:700;padding:10px 16px;border-radius:10px}
+.qpic{max-width:200px;margin-top:10px}
+.qres{text-align:center;padding:10px 0 4px}
+.qres .big{font-size:40px;font-weight:900;color:var(--qc)}
+.qres .cm{color:var(--muted);margin-bottom:12px}
+.qres .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.qwrong{margin-top:14px;text-align:left}
+.qwrong h4{margin:0 0 8px;font-size:15px}
+.qw{border:1px solid #f3d1cf;background:#fffafa;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:14px}
+.qw b{color:var(--qc)}
+.qw .y{color:#c62828;font-size:13px}
+.qhelp{font-size:12.5px;color:var(--muted);text-align:center;margin-top:10px}
+@media (max-width:600px){.tabs button{font-size:10.5px}.qname{font-size:23px}.qopt{font-size:14px}}
+.tabs .sm{display:none}
+@media (max-width:600px){.tabs .sm{display:inline}}
+@media (max-width:370px){.tabs button{font-size:9.5px}}
 </style>
 </head>
 <body>
 <header>
   <div class="hrow"><h1>🌿 Ôn tập Nhận thức dược liệu <small>K79 · <span id="tot"></span> dược liệu</small></h1>
-    <nav class="tabs" id="tabs"><button data-mode="fc"><span class="ic">🎴</span><span class="tx">Flashcard</span></button><button data-mode="study"><span class="ic">🃏</span><span class="tx">Thẻ học</span></button><button data-mode="list"><span class="ic">📋</span><span class="tx">Danh sách<span class="lg"> tên</span></span></button><button data-mode="conf"><span class="ic">🔍</span><span class="tx">Dễ nhầm<span class="lg"> lẫn</span></span></button><button data-mode="rand5"><span class="ic">🎲</span><span class="tx">Bốc 5<span class="lg"> cây</span></span></button></nav>
+    <nav class="tabs" id="tabs"><button data-mode="fc"><span class="ic">🎴</span><span class="tx">Flashcard</span></button><button data-mode="study"><span class="ic">🃏</span><span class="tx">Thẻ học</span></button><button data-mode="list"><span class="ic">📋</span><span class="tx">Danh sách<span class="lg"> tên</span></span></button><button data-mode="conf"><span class="ic">🔍</span><span class="tx">Dễ nhầm<span class="lg"> lẫn</span></span></button><button data-mode="rand5"><span class="ic">🎲</span><span class="tx">Bốc 5<span class="lg"> cây</span></span></button><button data-mode="quiz"><span class="ic">📝</span><span class="tx"><span class="lg">Trắc nghiệm</span><span class="sm">Thi thử</span></span></button></nav>
     <button id="info" title="Hướng dẫn sử dụng" aria-label="Hướng dẫn sử dụng">i</button>
     <span id="progmini"></span>
     <button id="fold" title="Thu gọn / mở rộng thanh công cụ">▲ Thu gọn</button></div>
@@ -285,6 +334,7 @@ header.m-fc .hrow{margin-bottom:0}
 <section id="conf" class="view" hidden></section>
 <section id="r5" class="view" hidden></section>
 <section id="fc" class="view" hidden></section>
+<section id="quiz" class="view" hidden></section>
 <div class="ov" id="ov" hidden><div class="pop" id="pop"></div></div>
 <script>
 {
@@ -296,7 +346,7 @@ const $=s=>document.querySelector(s);
 const st={q:'',sort:'az',grp:false,groups:new Set(),img:'label',maskInfo:true,prog:'all',push:true,rev:new Set(),open:new Set(),rand:{}};
 let known=new Set(),learned=new Set(),mode='study',foldSaved=null;
 try{known=new Set(JSON.parse(localStorage.getItem('dl_known')||'[]'));learned=new Set(JSON.parse(localStorage.getItem('dl_learned')||'[]'));mode=localStorage.getItem('dl_mode')||'study';foldSaved=localStorage.getItem('dl_fold');st.push=localStorage.getItem('dl_push')!=='0'}catch(e){}
-if(!['study','list','conf','rand5','fc'].includes(mode))mode='study';
+if(!['study','list','conf','rand5','fc','quiz'].includes(mode))mode='study';
 const saveMarks=()=>{try{localStorage.setItem('dl_known',JSON.stringify([...known]));localStorage.setItem('dl_learned',JSON.stringify([...learned]))}catch(e){}};
 const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -388,7 +438,7 @@ function updProg(){
 }
 function render(){
   chips();updProg();
-  if(mode==='conf'||mode==='rand5'||mode==='fc')return;
+  if(mode==='conf'||mode==='rand5'||mode==='fc'||mode==='quiz')return;
   const list=sorted(filtered()),isList=mode==='list',one=isList?cell:card,wrap=isList?'lgrid':'grid';
   $('#count').textContent=`Đang hiện ${list.length}/${DATA.length}`;
   $('#help').innerHTML=isList?'Bấm vào một dược liệu để xem ảnh to và đầy đủ thông tin. Chọn sắp xếp “Theo họ” hoặc “Nhóm theo bộ phận dùng”, hoặc tick nhóm thành phần hóa học để xem mỗi nhóm gồm những cây nào.'
@@ -425,9 +475,9 @@ $('#ov').addEventListener('click',e=>{
   const s=e.target.closest('[data-mark]');if(s)mark(+s.dataset.id,s.dataset.mark)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closePop()});
 function setMode(m){mode=m;try{localStorage.setItem('dl_mode',m)}catch(e){}
-  document.querySelector('header').classList.toggle('m-conf',m==='conf');document.querySelector('header').classList.toggle('m-r5',m==='rand5');document.querySelector('header').classList.toggle('m-fc',m==='fc');document.body.classList.toggle('m-list',m==='list');
+  document.querySelector('header').classList.toggle('m-conf',m==='conf');document.querySelector('header').classList.toggle('m-r5',m==='rand5');document.querySelector('header').classList.toggle('m-fc',m==='fc');document.querySelector('header').classList.toggle('m-quiz',m==='quiz');document.body.classList.toggle('m-list',m==='list');
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
-  $('#main').hidden=m==='conf'||m==='rand5'||m==='fc';$('#conf').hidden=m!=='conf';$('#r5').hidden=m!=='rand5';$('#fc').hidden=m!=='fc';if(m==='fc')renderFC();
+  $('#main').hidden=m==='conf'||m==='rand5'||m==='fc'||m==='quiz';$('#quiz').hidden=m!=='quiz';if(m==='quiz')renderQuiz();$('#conf').hidden=m!=='conf';$('#r5').hidden=m!=='rand5';$('#fc').hidden=m!=='fc';if(m==='fc')renderFC();
   if(m==='conf')renderConf();if(m==='rand5'&&!r5.ids.length)draw5();else if(m==='rand5')renderR5();render();window.scrollTo(0,0)}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.mode)});
 let confDone=false;
@@ -621,6 +671,65 @@ document.addEventListener('keydown',e=>{if(mode!=='fc'||!$('#ov').hidden||/INPUT
 function foldLabel(){const f=document.querySelector('header').classList.contains('folded');const c=`<span class="chev${f?'':' up'}"></span>`;$('#fold').innerHTML=f?(window.innerWidth<=600?esc($('#progmini').textContent||'Công cụ')+c:c+'Mở công cụ'):c+'Thu gọn'}
 window.addEventListener('resize',foldLabel);
 
+
+/* ===== Trắc nghiệm ===== */
+const qz={sel:{part:[],chem:[],fam:[]},n:10,ids:[],i:0,ans:{},opts:{},started:false,done:false};
+try{const o=JSON.parse(localStorage.getItem('dl_quiz')||'{}');if(o.sel)qz.sel={part:o.sel.part||[],chem:o.sel.chem||[],fam:o.sel.fam||[]};if(o.n)qz.n=o.n}catch(e){}
+const qSave=()=>{try{localStorage.setItem('dl_quiz',JSON.stringify({sel:qz.sel,n:qz.n}))}catch(e){}};
+function qPool(){const S=qz.sel;return DATA.filter(d=>(!S.part.length||S.part.includes(d.pg))&&(!S.chem.length||d.groups.some(g=>S.chem.includes(g)))&&(!S.fam.length||S.fam.includes(d.famsci||'Chưa rõ họ')))}
+function qText(d){const seg=[];
+  const sf=[d.sci?`<i>${esc(d.sci)}</i>`:'',d.famsci?esc(d.famsci):''].filter(Boolean).join(' – ');if(sf)seg.push(sf);
+  if(d.part)seg.push(esc(d.part));if(d.chems.length)seg.push(d.chems.map(esc).join(', '));if(d.uses.length)seg.push(d.uses.map(esc).join('; '));
+  return seg.join('<span class="sep">·</span>')}
+function qShuf(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function qMakeOpts(d){const t=qText(d),seen=new Set([t]);
+  const same=qShuf(DATA.filter(x=>x.id!==d.id&&x.pg===d.pg)),rest=qShuf(DATA.filter(x=>x.id!==d.id&&x.pg!==d.pg));
+  const pick=[];for(const x of same.slice(0,2).concat(rest,same.slice(2))){const tx=qText(x);if(pick.length>=3)break;if(!seen.has(tx)){seen.add(tx);pick.push(x.id)}}
+  return qShuf([d.id,...pick])}
+function qStart(ids){qz.ids=ids;qz.i=0;qz.ans={};qz.opts={};qz.ids.forEach(id=>qz.opts[id]=qMakeOpts(byId[id]));qz.started=true;qz.done=false;renderQuiz();window.scrollTo(0,0)}
+function qNew(){const pool=qShuf(qPool().map(d=>d.id));if(!pool.length)return;qStart(qz.n==='all'?pool:pool.slice(0,qz.n))}
+function qScore(){return qz.ids.filter(id=>qz.ans[id]===id).length}
+function qSelHTML(){const S=qz.sel;
+  const cnt=f=>{const c={};DATA.forEach(d=>[].concat(f(d)).forEach(k=>c[k]=(c[k]||0)+1));return c};
+  const cp=cnt(d=>d.pg),cc=cnt(d=>d.groups),cf=cnt(d=>d.famsci||'Chưa rõ họ');const famvi={};DATA.forEach(d=>{if(d.famsci&&d.famvi)famvi[d.famsci]=d.famvi});
+  const grp=(key,title,list,c,lab)=>`<div class="fcsg"><div class="fcsh">${title}</div><div class="chips">${list.filter(k=>c[k]).map(k=>`<span class="chip ${S[key].includes(k)?'on':''}" data-qsel="${key}" data-v="${esc(k)}">${S[key].includes(k)?'✓ ':''}${esc(lab?lab(k):k)}<span class="n">${c[k]}</span></span>`).join('')}</div></div>`;
+  return `<div class="fcsb" style="padding:0">${grp('part','Bộ phận dùng',PARTS,cp)}${grp('chem','Nhóm hóa học',ORDER,cc)}${grp('fam','Họ',FAMS,cf,k=>famvi[k]?`${k} (${famvi[k]})`:k)}</div>`}
+function qSetupHTML(){const n=qPool().length,sl=qz.sel.part.length+qz.sel.chem.length+qz.sel.fam.length;
+  return `<div class="qset"><h3>📝 Trắc nghiệm</h3><p class="gi">Mỗi câu cho tên một dược liệu, chọn đáp án đúng gồm tên khoa học – họ, bộ phận dùng, thành phần hóa học và công dụng. Tick nhóm bên dưới để giới hạn phạm vi (để trống là làm tất cả).</p>
+    ${qSelHTML()}
+    <div class="qrow"><span class="lb">Số câu:</span>${[10,20,30,'all'].map(v=>`<span class="chip ${qz.n===v?'on':''}" data-qn="${v}">${v==='all'?'Tất cả':v}</span>`).join('')}</div>
+    <div class="qrow"><button class="qstart" id="qgo" ${n?'':'disabled'}>▶ Bắt đầu (${qz.n==='all'?n:Math.min(qz.n,n)} câu)</button><span class="lb">Phạm vi: ${n} dược liệu${sl?` · <a href="#" id="qclr">bỏ chọn nhóm</a>`:''}</span></div></div>`}
+function qQuestionHTML(){const id=qz.ids[qz.i],d=byId[id],a=qz.ans[id],done=a!=null,t=qz.ids.length,answered=Object.keys(qz.ans).length;
+  const opts=qz.opts[id].map((oid,k)=>{let c='';if(done){if(oid===id)c='ok';else if(oid===a)c='ng';else c='dim'}
+    return `<button class="qopt ${c}" data-qa="${oid}" ${done?'disabled':''}><span class="k">${'ABCD'[k]}</span><span>${qText(byId[oid])}</span></button>`}).join('');
+  return `<div class="qtop"><span>Câu <b>${qz.i+1}</b>/${t} · Đúng <b style="color:#2e7d32">${qScore()}</b>/${answered}</span><button id="qquit">⟲ Đổi phạm vi</button></div>
+    <div class="qbar"><i style="width:${answered/t*100}%"></i></div>
+    <div class="qcard"><div class="qq">Câu ${qz.i+1}</div><div class="qname">${esc(d.name)}</div><div class="qask">Thông tin nào đúng với dược liệu này?</div>
+      <div class="qopts">${opts}</div>
+      ${done?`<div class="qfb"><span class="msg ${a===id?'ok':'ng'}">${a===id?'✓ Chính xác!':'✗ Chưa đúng, đáp án là '+'ABCD'[qz.opts[id].indexOf(id)]}</span><button id="qnext">${qz.i+1<t?'Câu tiếp ▶':'Xem kết quả 🏁'}</button></div>
+        <div class="qpic">${picHTML(d,'rev')}</div>`:''}</div>
+    <div class="qhelp">Bấm vào đáp án để chọn${window.matchMedia('(hover:hover)').matches?' · Phím A B C D hoặc 1 2 3 4 · Enter: câu tiếp':''}</div>`}
+function qResultHTML(){const t=qz.ids.length,k=qScore(),pct=Math.round(k/t*100),wrong=qz.ids.filter(id=>qz.ans[id]!==id);
+  const cm=pct===100?'Tuyệt vời, không sai câu nào! 🎉':pct>=80?'Giỏi lắm, sắp thuộc hết rồi! 💪':pct>=50?'Ổn rồi, ôn thêm mấy câu sai nha 📚':'Cố lên, làm lại vài lượt là nhớ thôi 🌱';
+  return `<div class="qcard"><div class="qres"><div class="big">${k}/${t}</div><div class="cm">${pct}% · ${cm}</div>
+    <div class="btns">${wrong.length?`<button class="qstart" id="qredo">↻ Làm lại ${wrong.length} câu sai</button>`:''}<button id="qagain">🔀 Đề mới cùng phạm vi</button><button id="qquit">⟲ Đổi phạm vi</button></div></div>
+    ${wrong.length?`<div class="qwrong"><h4>Các câu sai</h4>${wrong.map(id=>{const d=byId[id],y=qz.ans[id];return `<div class="qw"><b>${esc(d.name)}</b><div>${qText(d)}</div><div class="y">Đã chọn: ${y!=null?qText(byId[y]):'(chưa trả lời)'}</div></div>`}).join('')}</div>`:''}</div>`}
+function renderQuiz(){$('#quiz').innerHTML=!qz.started?qSetupHTML():qz.done?qResultHTML():qQuestionHTML()}
+function qAnswer(oid){const id=qz.ids[qz.i];if(qz.ans[id]!=null)return;qz.ans[id]=oid;renderQuiz()}
+function qNext(){const id=qz.ids[qz.i];if(qz.ans[id]==null)return;if(qz.i+1<qz.ids.length){qz.i++;renderQuiz();window.scrollTo(0,0)}else{qz.done=true;renderQuiz();window.scrollTo(0,0)}}
+$('#quiz').addEventListener('click',e=>{
+  const sc=e.target.closest('[data-qsel]');if(sc){const L=qz.sel[sc.dataset.qsel],v=sc.dataset.v,k=L.indexOf(v);k>=0?L.splice(k,1):L.push(v);qSave();renderQuiz();return}
+  const qn=e.target.closest('[data-qn]');if(qn){qz.n=qn.dataset.qn==='all'?'all':+qn.dataset.qn;qSave();renderQuiz();return}
+  if(e.target.closest('#qclr')){e.preventDefault();qz.sel={part:[],chem:[],fam:[]};qSave();renderQuiz();return}
+  if(e.target.closest('#qgo')||e.target.closest('#qagain')){qNew();return}
+  if(e.target.closest('#qredo')){qStart(qShuf(qz.ids.filter(id=>qz.ans[id]!==id)));return}
+  if(e.target.closest('#qquit')){qz.started=false;renderQuiz();window.scrollTo(0,0);return}
+  const a=e.target.closest('[data-qa]');if(a){qAnswer(+a.dataset.qa);return}
+  if(e.target.closest('#qnext')){qNext();return}});
+document.addEventListener('keydown',e=>{if(mode!=='quiz'||!qz.started||qz.done||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  const m={a:0,b:1,c:2,d:3,'1':0,'2':1,'3':2,'4':3}[e.key.toLowerCase()];const id=qz.ids[qz.i];
+  if(m!=null&&qz.ans[id]==null){qAnswer(qz.opts[id][m]);return}
+  if(e.key==='Enter'&&qz.ans[id]!=null){e.preventDefault();qNext()}});
 function openGuide(){
   const sec=(c,t,items)=>`<section style="--gc:${c}"><h4>${t}</h4><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></section>`;
   $('#pop').innerHTML=`<button class="x" id="px" aria-label="Đóng">✕</button><div class="guide"><h3>📘 Hướng dẫn sử dụng</h3>
@@ -630,6 +739,7 @@ function openGuide(){
   ${sec('#45709f','📋 Danh sách tên',['Xem nhanh tất cả dược liệu dạng lưới, bấm vào một cây để xem ảnh to và đầy đủ thông tin.','Sắp xếp theo họ hoặc bộ phận dùng để thấy mỗi nhóm gồm những cây nào.'])}
   ${sec('#a26c22','🔍 Dễ nhầm lẫn',['Các nhóm cây hay bị nhầm khi thi, kèm đặc điểm phân biệt và mẹo nhớ. Bấm ảnh để che/hiện nhãn tên.'])}
   ${sec('#7258a3','🎲 Bốc 5 cây',['Bốc ngẫu nhiên 5 cây như lúc thi. Bấm ảnh để xem đáp án rồi tự chấm <b>✓ Đúng</b> / <b>✗ Sai</b>.','Bấm <b>🎲 Bốc 5 cây khác</b> để làm lượt mới.'])}
+  ${sec('#2f7f80','📝 Trắc nghiệm',['Tick nhóm (bộ phận dùng, nhóm hóa học, họ) để chọn phạm vi, chọn số câu rồi bấm <b>▶ Bắt đầu</b>.','Mỗi câu cho tên dược liệu, chọn 1 trong 4 đáp án liệt kê tên khoa học – họ, bộ phận dùng, thành phần hóa học, công dụng.','Chọn xong sẽ biết đúng sai ngay kèm ảnh dược liệu. Cuối bài xem điểm, danh sách câu sai và có nút <b>Làm lại câu sai</b>.'])}
   </div>`;
   $('#ov').hidden=false;$('#ov').scrollTop=0;document.body.classList.add('lock')}
 $('#info').addEventListener('click',openGuide);
